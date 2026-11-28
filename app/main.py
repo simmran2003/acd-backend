@@ -1,9 +1,11 @@
 import logging
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes.health import router as health_router
+from app.api.endpoints.health import register_health_endpoints
+from app.api.endpoints.repositories import register_repository_endpoints
 from app.core.config import get_settings
 from app.core.exceptions import AppException
 from app.core.logging import setup_logging
@@ -19,6 +21,14 @@ app = FastAPI(
     description="AI-powered code investigation and bug patching platform.",
     version="0.1.0",
     debug=settings.debug,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -60,7 +70,8 @@ async def handle_unexpected_exception(
     )
 
 
-app.include_router(health_router)
+register_health_endpoints(app)
+register_repository_endpoints(app)
 
 if __name__ == "__main__":
     import uvicorn
