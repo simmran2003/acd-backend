@@ -14,6 +14,9 @@ from app.core.logging import setup_logging
 from app.infrastructure.users.memory import InMemoryUserStore
 from app.integrations.github.oauth.service import GitHubOAuthService
 from app.integrations.github.service import GitHubIntegrationService
+from app.overview.schemas import OverviewResponse
+from app.overview.service import OverviewService
+from app.repositories.repository import RepositoryDataAccess
 from app.users.service import UserService
 
 setup_logging()
@@ -106,9 +109,23 @@ async def handle_unexpected_exception(
     )
 
 
+repository_data_access = RepositoryDataAccess()
+overview_service = OverviewService(repository_data_access)
+
+
+@app.get(
+    "/overview",
+    response_model=OverviewResponse,
+    tags=["Overview"],
+)
+def get_overview() -> OverviewResponse:
+    return overview_service.get_overview()
+
+
 register_health_endpoints(app)
 register_repository_endpoints(app)
 register_auth_endpoints(app)
+
 
 if __name__ == "__main__":
     import uvicorn

@@ -11,11 +11,7 @@ class InMemoryUserStore(UserStore):
 
     def get_by_user_id(self, user_id: str) -> User | None:
         return next(
-            (
-                user
-                for user in self._users.values()
-                if user.user_id == user_id
-            ),
+            (user for user in self._users.values() if user.user_id == user_id),
             None,
         )
 
