@@ -1,5 +1,3 @@
-
-
 from app.infrastructure.users.memory import InMemoryUserStore
 from app.users.service import UserService
 
@@ -44,17 +42,13 @@ def test_get_or_create_updates_existing_user():
         "avatar_url": "https://example.com/new-avatar.png",
     }
 
-    updated_user = service.get_or_create_from_github(
-        updated_github_user
-    )
+    updated_user = service.get_or_create_from_github(updated_github_user)
 
     assert updated_user.user_id == original_user.user_id
     assert updated_user.created_at == original_user.created_at
     assert updated_user.github_username == "new-developer"
     assert updated_user.name == "Updated Developer"
-    assert updated_user.avatar_url == (
-        "https://example.com/new-avatar.png"
-    )
+    assert updated_user.avatar_url == ("https://example.com/new-avatar.png")
     assert updated_user.updated_at >= original_user.updated_at
 
 

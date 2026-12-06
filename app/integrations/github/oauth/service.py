@@ -1,4 +1,3 @@
-
 import secrets
 from urllib.parse import urlencode
 
@@ -16,9 +15,7 @@ class GitHubOAuthService:
         user = self.client.get_authenticated_user(access_token)
 
         if not user.get("id") or not user.get("login"):
-            raise ValueError(
-                "GitHub user profile is missing required fields."
-            )
+            raise ValueError("GitHub user profile is missing required fields.")
 
         return {
             "github_user_id": user["id"],
@@ -36,9 +33,8 @@ class GitHubOAuthService:
             "state": state,
         }
 
-        authorization_url = (
-            "https://github.com/login/oauth/authorize?"
-            + urlencode(params)
+        authorization_url = "https://github.com/login/oauth/authorize?" + urlencode(
+            params
         )
 
         return authorization_url, state

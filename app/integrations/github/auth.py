@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -17,13 +16,9 @@ class GitHubAppAuthenticator:
             raise ValueError("GitHub App ID is not configured.")
 
         if not self.private_key_path.is_file():
-            raise FileNotFoundError(
-                "GitHub App private key file not found."
-            )
+            raise FileNotFoundError("GitHub App private key file not found.")
 
-        private_key = self.private_key_path.read_text(
-            encoding="utf-8"
-        )
+        private_key = self.private_key_path.read_text(encoding="utf-8")
 
         now = datetime.now(UTC)
 

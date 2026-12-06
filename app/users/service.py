@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -13,9 +12,7 @@ class UserService:
     def get_or_create_from_github(self, github_user: dict) -> User:
         github_user_id = github_user["github_user_id"]
 
-        existing_user = self.user_store.get_by_github_id(
-            github_user_id
-        )
+        existing_user = self.user_store.get_by_github_id(github_user_id)
 
         if existing_user:
             updated_user = existing_user.model_copy(

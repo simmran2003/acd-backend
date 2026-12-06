@@ -9,9 +9,7 @@ def register_auth_endpoints(app: FastAPI) -> None:
     async def github_login(request: Request):
         oauth_service = request.app.state.github_oauth_service
 
-        authorization_url, state = (
-            oauth_service.create_authorization_request()
-        )
+        authorization_url, state = oauth_service.create_authorization_request()
 
         response = RedirectResponse(
             url=authorization_url,
@@ -37,16 +35,11 @@ def register_auth_endpoints(app: FastAPI) -> None:
         state: str | None = None,
         error: str | None = None,
     ):
-        frontend_url = (
-            request.app.state.settings.frontend_url.rstrip("/")
-        )
+        frontend_url = request.app.state.settings.frontend_url.rstrip("/")
 
         def redirect_with_error(error_code: str):
             response = RedirectResponse(
-                url=(
-                    f"{frontend_url}/?"
-                    f"{urlencode({'auth_error': error_code})}"
-                ),
+                url=(f"{frontend_url}/?{urlencode({'auth_error': error_code})}"),
                 status_code=303,
             )
 
@@ -58,9 +51,7 @@ def register_auth_endpoints(app: FastAPI) -> None:
             return response
 
         if error:
-            return redirect_with_error(
-                "github_authorization_denied"
-            )
+            return redirect_with_error("github_authorization_denied")
 
         expected_state = request.cookies.get("github_oauth_state")
         oauth_service = request.app.state.github_oauth_service

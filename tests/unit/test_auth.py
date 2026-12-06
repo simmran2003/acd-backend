@@ -36,9 +36,7 @@ def test_github_callback_creates_user():
             app.state.settings.frontend_url.rstrip("/")
         )
 
-        oauth_service.authenticate_user.assert_called_once_with(
-            "test-code"
-        )
+        oauth_service.authenticate_user.assert_called_once_with("test-code")
 
         user = app.state.user_store.get_by_github_id(12345)
         assert user is not None
@@ -61,9 +59,7 @@ def test_github_callback_rejects_missing_parameters():
         )
 
         assert response.status_code == 303
-        assert "auth_error=invalid_oauth_request" in (
-            response.headers["location"]
-        )
+        assert "auth_error=invalid_oauth_request" in (response.headers["location"])
 
         oauth_service.authenticate_user.assert_not_called()
 
@@ -81,8 +77,8 @@ def test_github_callback_handles_authorization_denial():
         )
 
         assert response.status_code == 303
-        assert "auth_error=github_authorization_denied" in (
-            response.headers["location"]
+        assert (
+            "auth_error=github_authorization_denied" in (response.headers["location"])
         )
 
         oauth_service.authenticate_user.assert_not_called()
