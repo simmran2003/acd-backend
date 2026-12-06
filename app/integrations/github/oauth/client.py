@@ -1,115 +1,55 @@
 
-from urllib.parse import urlsplit
-
 import httpx
 
+from app.core.config import Settings
 
-class GitHubAPIClient:
-    BASE_URL = "https://api.github.com"
-    API_VERSION = "2026-03-10"
 
-    def __init__(self) -> None:
+class GitHubOAuthClient:
+    TOKEN_URL = "https://github.com/login/oauth/access_token"
+    USER_URL = "https://api.github.com/user"
+
+    def __init__(self, settings: Settings) -> None:
+        self.client_id = settings.github_client_id
+        self.redirect_uri = settings.github_oauth_callback_url
+
         self.client = httpx.Client(
-            base_url=self.BASE_URL,
             headers={
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": self.API_VERSION,
+                "Accept": "application/json",
                 "User-Agent": "AI-Code-Detective",
             },
             timeout=10.0,
         )
 
-    def create_installation_access_token(
-        self,
-        installation_id: int,
-        app_jwt: str,
-    ) -> dict:
+        self.client_secret = settings.github_client_secret
+
+    def exchange_code_for_token(self, code: str) -> dict:
         response = self.client.post(
-            f"/app/installations/{installation_id}/access_tokens",
+            self.TOKEN_URL,
+            data={
+                "client_id": self.client_id,
+                "client_secret": self.client_secret,
+                "code": code,
+                "redirect_uri": self.redirect_uri,
+            },
+        )
+
+        token_response = response.json()
+
+        if "error" in token_response:
+            raise ValueError(token_response["error"])
+
+        return token_response
+
+    def get_authenticated_user(self, access_token: str) -> dict:
+        response = self.client.get(
+            self.USER_URL,
             headers={
-                "Authorization": f"Bearer {app_jwt}",
+                "Authorization": f"Bearer {access_token}",
             },
         )
 
         response.raise_for_status()
         return response.json()
-
-    def _validate_pagination_url(self, url: str) -> None:
-        parsed_url = urlsplit(url)
-
-        if (
-            parsed_url.scheme != "https"
-            or parsed_url.hostname != "api.github.com"
-            or parsed_url.port not in (None, 443)
-            or parsed_url.username is not None
-            or parsed_url.password is not None
-        ):
-            raise ValueError(
-                "GitHub returned an unexpected pagination URL."
-            )
-
-    def get_app_installations(self, app_jwt: str) -> list[dict]:
-        installations = []
-        next_url = "/app/installations"
-        params = {"per_page": 100}
-
-        headers = {
-            "Authorization": f"Bearer {app_jwt}",
-        }
-
-        while next_url:
-            response = self.client.get(
-                next_url,
-                headers=headers,
-                params=params,
-            )
-
-            response.raise_for_status()
-
-            installations.extend(response.json())
-
-            next_url = response.links.get("next", {}).get("url")
-
-            if next_url:
-                self._validate_pagination_url(next_url)
-
-            params = None
-
-        return installations
-
-    def get_installation_repositories(
-        self,
-        installation_token: str,
-    ) -> list[dict]:
-        repositories = []
-        next_url = "/installation/repositories"
-        params = {"per_page": 100}
-
-        headers = {
-            "Authorization": f"Bearer {installation_token}",
-        }
-
-        while next_url:
-            response = self.client.get(
-                next_url,
-                headers=headers,
-                params=params,
-            )
-
-            response.raise_for_status()
-
-            repositories.extend(
-                response.json().get("repositories", [])
-            )
-
-            next_url = response.links.get("next", {}).get("url")
-
-            if next_url:
-                self._validate_pagination_url(next_url)
-
-            params = None
-
-        return repositories
 
     def close(self) -> None:
         self.client.close()
